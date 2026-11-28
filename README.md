@@ -1,41 +1,40 @@
-# LyricFloats 0.1.0 beta
+# LyricFloats
 
-LyricFloats 是原生 macOS 菜单栏应用。它读取 Music.app 的播放状态和本地歌词缓存，在可独立移动的置顶窗口中同步显示歌词。
+**Apple Music 的桌面悬浮歌词。** LyricFloats 在 macOS 菜单栏运行，读取 Music 的播放状态和本地歌词，把同步歌词显示在可移动的置顶浮窗中。
 
-## 在 Mac 上构建和运行
+Native floating lyrics for Apple Music on macOS. Lyrics stay visible while you work in other apps.
 
-解压 beta 源码包后，双击 `Build and Open LyricFloats.command` 可构建并打开应用。
+## 下载 0.1.0 Beta
 
-需要 macOS 14 或更新版本，以及包含 Swift 6 的 Xcode 工具链。要在 macOS 27 上使用系统最新的窗口外观，请使用配备 macOS 27 SDK 的完整 Xcode 构建。构建脚本使用 `actool` 编译分层图标。较旧工具链或只有 Command Line Tools 时，使用兼容图标。
+目前提供源码构建包，需要 **macOS 14 或更新版本**和**支持 Swift 6 的 Xcode 工具链**。建议使用完整 Xcode，以编译分层图标和启用系统支持的 Liquid Glass 效果。 [GitHub Releases](https://github.com/Er1cG1ao/LyricFloats/releases)
+
+1. 解压源码包，双击 `Build and Open LyricFloats.command`。
+2. 在 Apple Music 播放歌曲。LyricFloats 会自动连接。首次运行时，请在 macOS 提示中允许自动化访问 Music。
+3. 在「通用」开启「显示桌面歌词」。按住 **⌘** 拖动浮窗，即使开启鼠标点穿也可以移动它。
+
+源码构建也可从终端执行：
 
 ```bash
-./scripts/inspect-mac.sh
-swift test
 ./scripts/build.sh
 open "dist/LyricFloats.app"
 ```
 
-脚本生成本机架构的应用，稳定 bundle ID 为 `app.lyricfloats.probe`。默认使用临时签名。可设置 `LYRICFLOATS_SIGN_IDENTITY` 使用已有的本机代码签名身份，以便跨构建保持 Automation 授权。启动时会自动连接已运行的 Music。若 Music 尚未打开，LyricFloats 会等待它启动。首次连接时请允许 macOS 的 Automation 请求。若之前拒绝了，可在系统设置授权后点 **重新连接 Apple Music**。
+## 浮窗与设置
 
-若路径中出现 `.Trash` 或 `.Trashes`，先在 Finder 的废纸篓中恢复整个 LyricFloats 文件夹。若原位置已有同名目录，将待恢复的文件夹复制到另一处并核对内容。恢复后用新终端进入恢复的目录，运行 `pwd -P` 确认完整路径，再构建和打开应用。
+- 支持逐词歌词高亮。只有逐行时间戳时，可根据整句时长估算扫动进度。长前奏和间奏会用圆点显示进度。
+- 「外观」可调整已唱和未唱部分的颜色与不透明度、字号、下一句的距离和虚化。浮窗可设为透明，或在支持的系统与构建工具链上启用 Liquid Glass。
+- 界面支持简体中文和 English，也可跟随系统。中文歌词字形可独立选择简体、繁体或原始。
+- 关闭设置窗口后，LyricFloats 继续驻留菜单栏。点击菜单栏音符可重新打开设置、切换浮窗或退出。
 
-开启 **显示桌面歌词** 后，歌词会随 Apple Music 自动切换。按住 **⌘** 并拖动浮窗任意位置可移动窗口，暂停时也可操作。暂停时歌词停留在暂停位置。默认可以点穿，也可以在浮窗设置关闭点穿。有歌词时间戳的长前奏和间奏会显示三个随播放进度填充的圆点。没有可用歌词时，浮窗自动隐藏。macOS 15 及之后，逐行歌词可按整句时间从左到右填色，逐词歌词沿用官方分段时间。LyricFloats 驻留菜单栏。关闭主窗口后，音符图标仍可以显示、隐藏桌面歌词或重新打开主窗口，也可从这里退出。升级前先从旧版菜单栏或 Dock 退出旧实例。
+## 找不到歌词时
 
-启动即打开主设置窗口，关闭后可从菜单栏的 **设置…** 重开。窗口打开或最小化时，LyricFloats 在 Dock 显示图标。关闭设置后回到菜单栏驻留模式。底部导航在同一窗口切换 **通用**、**外观**、**歌词匹配**。通用页显示当前歌曲，并提供桌面歌词、鼠标点穿和界面语言选项。外观页可分别调整已唱和未唱的颜色与不透明度，并设置当前句字号。下一句可单独开关，共用未唱颜色和不透明度。开启后可调整字号、虚化和两行中心距离。液态玻璃浮窗背景在 macOS 26 或更新版本和支持该 API 的 Xcode 构建中启用，其他版本使用系统材质。设置保存在本机。
+歌词来自 Apple Music 在这台 Mac 上的缓存。即使 Music 自己能显示歌词，LyricFloats 也可能暂时读取不到对应缓存。可在 Music 打开该曲的歌词面板，再回 LyricFloats 点「重新查找」。如果歌曲版本匹配有误，可用「使用歌曲链接」粘贴当前曲目的 Apple Music 分享链接。
 
-如果自动匹配未命中，主页面会提供 **重新查找** 和 **使用歌曲链接**。选择 **使用歌曲链接** 后，可粘贴当前歌曲的 Apple Music 单曲链接。成功匹配的歌曲 ID 会记在本机。也可在设置启用 **自动查询 Apple 歌曲 ID**。本地匹配失败时仅向 Apple 公共目录发送曲名、歌手和地区查询条件，使用返回的准确版本 ID 复查本地歌词。该选项默认关闭。**中文歌词字形** 可选择简体、繁体或原始字形。
+「歌词匹配」里的自动歌曲 ID 查询默认关闭。只有启用后才会向 Apple 公共目录查询歌名、歌手和地区。歌词内容仍从本机缓存读取。
 
-无 Music 环境的原生 UI 演示使用自造歌词。先退出正常模式的 LyricFloats，再运行：
+## 反馈与开发
 
-```bash
-open "dist/LyricFloats.app" --args --demo
-```
+欢迎提交问题。请注明 macOS 版本、LyricFloats 版本和复现步骤。 [GitHub Issues](https://github.com/Er1cG1ao/LyricFloats/issues)
 
-## 验证资料
-
-- [首次实机实验与验收步骤](docs/TEST_PLAN.md)
-- [当前 Probe 结果与未验证事项](docs/PROBE_RESULTS.md)
-- [参考源码与许可证研究](docs/RESEARCH.md)
-- [架构](docs/ARCHITECTURE.md)
-- [路线图](docs/ROADMAP.md)
-- [第三方来源](THIRD_PARTY.md)
+- 核心测试可运行 `swift test`。没有播放环境时，可运行 `open "dist/LyricFloats.app" --args --demo` 查看合成歌词演示。
+- [更新日志](CHANGELOG.md) · [测试说明](docs/TEST_PLAN.md) · [第三方参考](THIRD_PARTY.md)
