@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 · Floating lyrics auto-hide
+
+- 可以分别选择暂停和播放结束后多久隐藏浮窗，也可以始终保留。恢复播放后浮窗自动恢复。
+- 放大伴奏倒计时圆点，每颗依次从未唱色渐变到已唱色。
+
 ## 0.1.0 · First beta
 
 - 应用包、Dock 与 Finder 显示名统一为 LyricFloats。本地设置沿用现有 bundle ID。

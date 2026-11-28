@@ -15,8 +15,10 @@ struct LivePreview: View {
     var body: some View {
         GeometryReader { geometry in
             TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: !isAnimating)) { _ in
-                let time = model.clock.anchor?.estimated(at: .now) ?? 0
-                let frame = model.timeline?.frame(at: time).preview
+                let stopped = model.stoppedPreview
+                let time = stopped?.position ?? model.clock.anchor?.estimated(at: .now) ?? 0
+                let frame = stopped?.frame ?? model.timeline?.frame(at: time).preview
+                let trackDuration = stopped?.trackDuration ?? model.track?.duration
                 let progress = transitionProgress(start: frame?.transitionStart, current: frame?.current,
                                                   next: frame?.next, time: time)
                 let step = style.showsNextLine ? style.nextLineDistance : 0
@@ -41,7 +43,7 @@ struct LivePreview: View {
                         interludeDots(at: time, during: interlude)
                             .opacity(progress)
                     } else if let current = frame?.current {
-                        currentText(current, at: time, fallbackEnd: frame?.next?.startTime ?? model.track?.duration,
+                        currentText(current, at: time, fallbackEnd: frame?.next?.startTime ?? trackDuration,
                                     baseColor: style.mainColor.color)
                             .scaleEffect(previewScale + (1 - previewScale) * progress)
                             .blur(radius: previewBlur * (1 - progress))
@@ -111,23 +113,18 @@ struct LivePreview: View {
 
     private func interludeDots(at time: Double, during interval: Range<Double>) -> some View {
         let progress = KaraokeSweep.lineProgress(at: time, start: interval.lowerBound, end: interval.upperBound) ?? 0
-        let diameter = max(6, style.mainFontSize * 0.42)
+        let diameter = max(7, style.mainFontSize * 0.53)
         return HStack(spacing: diameter * 0.65) {
             ForEach(0..<3) { index in
                 let fraction = min(1, max(0, progress * 3 - Double(index)))
-                Circle()
-                    .fill(style.mainColor.color.opacity(style.unsungOpacity))
-                    .mask(alignment: .trailing) {
-                        Rectangle().frame(width: diameter * (1 - fraction))
-                    }
-                    .overlay {
-                        Circle()
-                            .fill(highlightColor.opacity(style.sungOpacity))
-                            .mask(alignment: .leading) {
-                                Rectangle().frame(width: diameter * fraction)
-                            }
-                    }
-                    .frame(width: diameter, height: diameter)
+                let opacity = style.unsungOpacity + (style.sungOpacity - style.unsungOpacity) * fraction
+                ZStack {
+                    Circle().fill(style.mainColor.color)
+                    Circle().fill(highlightColor).opacity(fraction)
+                }
+                .compositingGroup()
+                .opacity(opacity)
+                .frame(width: diameter, height: diameter)
             }
         }
         .accessibilityLabel(model.interfaceLanguage.text("Instrumental break"))

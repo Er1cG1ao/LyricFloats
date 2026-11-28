@@ -648,3 +648,42 @@ private func response(catalogID: String, artist: String, localization: SampleLoc
     #expect(restored.nextLineDistance == 110)
     #expect(restored.panelHeight > naturalHeight)
 }
+
+@Test func floatingLyricsHideDelaysHaveIndependentDefaultsAndDeadlines() throws {
+    // Settings from before 0.1.1 did not store either hide delay.
+    let previousSettings = Data("""
+        {
+          "mainFontSize":25, "nextFontSize":16, "mainOpacity":1,
+          "mainColor":{"red":0.82,"green":0.82,"blue":0.82},
+          "blurNextLine":true,"clickThrough":true,"glassBackground":false
+        }
+        """.utf8)
+    var style = try JSONDecoder().decode(FloatingLyricsStyle.self, from: previousSettings)
+    let start = ContinuousClock.now
+    #expect(style.hideDeadline(for: .paused, since: start) == nil)
+    #expect(style.hideDeadline(for: .stopped, since: start) == start)
+    style.pauseHideDelay = .fiveSeconds
+    style.stopHideDelay = .never
+    style = try JSONDecoder().decode(FloatingLyricsStyle.self, from: JSONEncoder().encode(style))
+    #expect(style.hideDeadline(for: .paused, since: start) == start.advanced(by: .seconds(5)))
+    #expect(style.hideDeadline(for: .stopped, since: start) == nil)
+    #expect(style.hideDeadline(for: .playing, since: start) == nil)
+    #expect(style.hideDeadline(for: .unavailable, since: start) == nil)
+}
+
+@Test func stoppedLyricsKeepAReadableFrameAfterTheFinalLine() throws {
+    let parsed = try TTMLParser.parse("""
+        <tt><body>
+          <p begin="6" end="8">First</p>
+          <p begin="19" end="21">Final</p>
+        </body></tt>
+        """)
+    let timeline = LyricsTimeline(lines: parsed.lines, trackDuration: 30)
+    #expect(timeline.previewWhenStopped(at: 7)?.current?.text == "First")
+    #expect(timeline.previewWhenStopped(at: 12)?.interlude == 8..<19)
+    #expect(timeline.frame(at: 30).preview.current == nil)
+    let stopped = try #require(timeline.previewWhenStopped(at: 30))
+    #expect(stopped.current?.text == "Final")
+    #expect(stopped.transitionStart == nil)
+    #expect(LyricsTimeline(lines: []).previewWhenStopped(at: 30) == nil)
+}

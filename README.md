@@ -10,20 +10,21 @@ LyricFloats is a native menu bar app that follows Apple Music playback and displ
 
 **English** · [简体中文](README.zh-CN.md)
 
-[Download the beta](https://github.com/Er1cG1ao/LyricFloats/releases/tag/v0.1.0-beta) · [Build from source](#build-from-source) · [Report an issue](https://github.com/Er1cG1ao/LyricFloats/issues)
+[Download the beta](https://github.com/Er1cG1ao/LyricFloats/releases/tag/v0.1.1-beta) · [Build from source](#build-from-source) · [Report an issue](https://github.com/Er1cG1ao/LyricFloats/issues)
 
 ## What it does
 
 - **Follow the music.** Connect to Music automatically and highlight lyrics in sync. When only line timing is available, the sweep estimates progress across the line.
 - **Keep lyrics in view.** Customize the floating window's text size, sung and unsung colors and opacity, and next-line spacing and blur. Use a transparent background or Liquid Glass where supported.
+- **Hide lyrics on your schedule.** Set separate delays for pausing and playback ending, or keep lyrics visible. Instrumental countdown dots change color one at a time.
 - **Move the window with ⌘.** Hold Command and drag, even with click-through enabled. Closing Settings leaves LyricFloats running in the menu bar.
 - **Choose your language.** The interface supports English, Simplified Chinese, and the system setting. Chinese lyric text can independently use the original, simplified, or traditional form.
 
 ## Install and start
 
-**0.1.0 Beta** is available as source. Building requires **macOS 14 or later** and Xcode tools with **Swift 6**.
+**0.1.1 Beta** is available as source. Building requires **macOS 14 or later** and Xcode tools with **Swift 6**.
 
-1. Download **Source code (zip)** from the [Beta release](https://github.com/Er1cG1ao/LyricFloats/releases/tag/v0.1.0-beta), extract it, and run `Build and Open LyricFloats.command`.
+1. Download **Source code (zip)** from the [Beta release](https://github.com/Er1cG1ao/LyricFloats/releases/tag/v0.1.1-beta), extract it, and run `Build and Open LyricFloats.command`.
 2. Play a song in Music. On first connection, allow LyricFloats to access Music in the macOS Automation prompt.
 3. Turn on **Show desktop lyrics** under **General**. Adjust the window under **Appearance**.
 

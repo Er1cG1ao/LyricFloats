@@ -4,6 +4,12 @@ import LyricFloatsCore
 import OSLog
 import SwiftUI
 
+struct StoppedLyricsPreview {
+    let frame: LyricsTimeline.Preview
+    let position: TimeInterval
+    let trackDuration: TimeInterval?
+}
+
 enum CalibrationMode: String, CaseIterable, Identifiable {
     case polling = "250 ms polling"
     case events1 = "Events + 1 s"
@@ -155,6 +161,10 @@ final class ProbeModel: ObservableObject {
             }
             if oldValue.panelHeight != floatingStyle.panelHeight { resizePreview() }
             if oldValue.clickThrough != floatingStyle.clickThrough { synchronizePreviewInput() }
+            if oldValue.pauseHideDelay != floatingStyle.pauseHideDelay ||
+                oldValue.stopHideDelay != floatingStyle.stopHideDelay {
+                reschedulePreviewAutoHide()
+            }
         }
     }
     @Published var chineseLyricsStyle: ChineseLyricsStyle {
@@ -174,6 +184,9 @@ final class ProbeModel: ObservableObject {
     }
 
     private(set) var timeline: LyricsTimeline?
+    private(set) var stoppedPreview: StoppedLyricsPreview?
+    private var inactiveSince: ContinuousClock.Instant?
+    private var previewAutoHideTask: Task<Void, Never>?
     private var panel: FloatingLyricsPanel?
     private var modifierTask: Task<Void, Never>?
     private var started = false
@@ -295,15 +308,37 @@ final class ProbeModel: ObservableObject {
     func setPreviewVisible(_ visible: Bool) {
         guard previewVisible != visible else { return }
         previewVisible = visible
-        synchronizePreviewWindows()
+        reschedulePreviewAutoHide()
     }
 
     func togglePreview() {
         setPreviewVisible(!previewVisible)
     }
 
+    private var previewHideDeadline: ContinuousClock.Instant? {
+        inactiveSince.flatMap { floatingStyle.hideDeadline(for: state, since: $0) }
+    }
+
+    private func reschedulePreviewAutoHide() {
+        previewAutoHideTask?.cancel()
+        previewAutoHideTask = nil
+        synchronizePreviewWindows()
+        guard panel?.isVisible == true, let deadline = previewHideDeadline else { return }
+        previewAutoHideTask = Task { [weak self] in
+            do {
+                try await ContinuousClock().sleep(until: deadline, tolerance: nil)
+            } catch {
+                return
+            }
+            guard !Task.isCancelled, let self else { return }
+            self.previewAutoHideTask = nil
+            self.synchronizePreviewWindows()
+        }
+    }
+
     private func synchronizePreviewWindows() {
-        guard previewVisible, document != nil else {
+        let hasLyrics = state == .stopped ? stoppedPreview != nil : document != nil
+        guard previewVisible, state != .unavailable, hasLyrics, previewHideDeadline.map({ $0 > .now }) ?? true else {
             panel?.orderOut(nil)
             synchronizePreviewInput()
             return
@@ -482,6 +517,16 @@ final class ProbeModel: ObservableObject {
     private func apply(_ sample: PlayerReading, capturedAt: ContinuousClock.Instant, reason: String) {
         let changedTrack = track != sample.track
         let changedState = state != sample.state
+        if changedState {
+            inactiveSince = sample.state == .paused || sample.state == .stopped ? capturedAt : nil
+            stoppedPreview = nil
+            if sample.state == .stopped {
+                let position = sample.position ?? clock.anchor?.estimated(at: capturedAt) ?? actual ?? 0
+                if let frame = timeline?.previewWhenStopped(at: position) {
+                    stoppedPreview = StoppedLyricsPreview(frame: frame, position: position, trackDuration: track?.duration)
+                }
+            }
+        }
         running = sample.running
         state = sample.state
         actual = sample.position
@@ -512,6 +557,8 @@ final class ProbeModel: ObservableObject {
             inspection = nil
             updateLyrics(nil, raw: nil)
             if track != nil { fetchCurrent() }
+        } else if changedState {
+            reschedulePreviewAutoHide()
         }
     }
 
@@ -597,7 +644,7 @@ final class ProbeModel: ObservableObject {
         timeline = value.map { LyricsTimeline(lines: $0.parsed.lines, trackDuration: $0.track.duration) }
         document = value
         rawTTML = raw
-        synchronizePreviewWindows()
+        reschedulePreviewAutoHide()
     }
 
     private func loadDemo(_ track: TrackMetadata) {

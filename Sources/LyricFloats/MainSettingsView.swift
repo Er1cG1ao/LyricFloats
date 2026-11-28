@@ -95,6 +95,8 @@ struct MainSettingsView: View {
                 Toggle(language.text("Show desktop lyrics"), isOn: Binding(
                     get: { model.previewVisible }, set: { model.setPreviewVisible($0) }
                 ))
+                hideDelayPicker(language.text("Hide after pausing"), selection: $model.floatingStyle.pauseHideDelay)
+                hideDelayPicker(language.text("Hide after playback ends"), selection: $model.floatingStyle.stopHideDelay)
                 Toggle(language.text("Click through lyrics window"), isOn: $model.floatingStyle.clickThrough)
                 Text(language.text("Hold ⌘ and drag anywhere in the lyrics window to move it."))
                     .font(.callout)
@@ -254,6 +256,23 @@ struct MainSettingsView: View {
                     }
                 }
             }
+        }
+    }
+
+    private func hideDelayPicker(_ label: String, selection: Binding<LyricsHideDelay>) -> some View {
+        Picker(label, selection: selection) {
+            ForEach(LyricsHideDelay.allCases, id: \.self) { delay in
+                Text(hideDelayTitle(delay)).tag(delay)
+            }
+        }
+    }
+
+    private func hideDelayTitle(_ delay: LyricsHideDelay) -> String {
+        switch delay {
+        case .immediately: language.text("Immediately")
+        case .never: language.text("Never")
+        default:
+            String(format: language.text("After %d seconds"), locale: language.locale, delay.rawValue)
         }
     }
 

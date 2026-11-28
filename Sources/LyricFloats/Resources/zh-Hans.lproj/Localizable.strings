@@ -1,7 +1,8 @@
+"After %d seconds" = "%d 秒后";
 "Allow LyricFloats to access Music in System Settings → Privacy & Security → Automation." = "请在「系统设置 → 隐私与安全性 → 自动化」中允许 LyricFloats 访问 Music。";
 "Appearance" = "外观";
-"Apple Music" = "Apple Music";
 "Apple Music song link" = "Apple Music 单曲链接";
+"Apple Music" = "Apple Music";
 "Background" = "背景";
 "Blur next line" = "虚化下一句";
 "Cancel" = "取消";
@@ -22,8 +23,11 @@
 "Follow System" = "跟随系统";
 "General" = "通用";
 "Hide Desktop Lyrics" = "隐藏桌面歌词";
+"Hide after pausing" = "暂停后隐藏";
+"Hide after playback ends" = "播放结束后隐藏";
 "Hold ⌘ and drag anywhere in the lyrics window to move it." = "按住 ⌘ 并拖动浮窗任意位置，即可移动浮窗。";
 "If local matching fails, LyricFloats sends the title and artist to Apple to identify the song version. Lyrics come from the local cache." = "本地匹配失败时，LyricFloats 会向 Apple 发送歌名和歌手，以识别歌曲版本。歌词从本地缓存读取。";
+"Immediately" = "立即";
 "In the Apple Music song menu, choose Share → Copy Link, then paste it here." = "在 Apple Music 的歌曲菜单中选择「分享 → 拷贝链接」，然后粘贴到这里。";
 "Instrumental break" = "伴奏间奏";
 "Interface language" = "界面语言";
@@ -34,6 +38,7 @@
 "LyricFloats could not connect to Apple Music." = "LyricFloats 暂时无法连接 Apple Music。";
 "Lyrics Matching" = "歌词匹配";
 "Minimize" = "最小化";
+"Never" = "从不";
 "Next Line" = "下一句";
 "Next line text size" = "下一句字号";
 "No matching Apple Music lyrics in the local cache." = "暂未匹配到这首歌的 Apple Music 本地歌词。";

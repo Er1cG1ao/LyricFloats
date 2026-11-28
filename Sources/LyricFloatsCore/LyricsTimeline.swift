@@ -94,6 +94,16 @@ public struct LyricsTimeline: Sendable {
                      preview: preview(currentIndex: currentIndex, nextIndex: low, at: time))
     }
 
+    public func previewWhenStopped(at position: TimeInterval) -> Preview? {
+        let preview = frame(at: position).preview
+        if preview.current != nil || preview.next != nil || preview.interlude != nil {
+            return preview
+        }
+        // The live preview fades out the final line. Keep it readable when playback stops.
+        guard let previous = preview.outgoing else { return nil }
+        return Preview(current: previous, next: nil, outgoing: nil, transitionStart: nil, interlude: nil)
+    }
+
     private func preview(currentIndex: Int?, nextIndex: Int, at time: TimeInterval) -> Preview {
         func lastWithSameStart(as index: Int) -> Int {
             var last = index

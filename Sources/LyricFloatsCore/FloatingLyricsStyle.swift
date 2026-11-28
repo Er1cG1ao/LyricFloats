@@ -12,6 +12,16 @@ public struct LyricsRGB: Codable, Equatable, Sendable {
     }
 }
 
+public enum LyricsHideDelay: Int, CaseIterable, Codable, Sendable {
+    case immediately = 0
+    case threeSeconds = 3
+    case fiveSeconds = 5
+    case tenSeconds = 10
+    case fifteenSeconds = 15
+    case thirtySeconds = 30
+    case never = -1
+}
+
 public struct FloatingLyricsStyle: Codable, Equatable, Sendable {
     public var mainFontSize = 25.0
     public var nextFontSize = 16.0
@@ -45,6 +55,28 @@ public struct FloatingLyricsStyle: Codable, Equatable, Sendable {
     public var blurNextLine = true
     public var clickThrough = true
     public var glassBackground = false
+    private var pauseHideDelayOverride: LyricsHideDelay?
+    private var stopHideDelayOverride: LyricsHideDelay?
+
+    public var pauseHideDelay: LyricsHideDelay {
+        get { pauseHideDelayOverride ?? .never }
+        set { pauseHideDelayOverride = newValue }
+    }
+
+    public var stopHideDelay: LyricsHideDelay {
+        get { stopHideDelayOverride ?? .immediately }
+        set { stopHideDelayOverride = newValue }
+    }
+
+    public func hideDeadline(for state: PlaybackState, since start: ContinuousClock.Instant) -> ContinuousClock.Instant? {
+        let delay: LyricsHideDelay
+        switch state {
+        case .paused: delay = pauseHideDelay
+        case .stopped: delay = stopHideDelay
+        case .playing, .unavailable: return nil
+        }
+        return delay == .never ? nil : start.advanced(by: .seconds(delay.rawValue))
+    }
 
     public init() {}
 
